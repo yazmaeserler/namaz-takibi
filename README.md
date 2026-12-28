@@ -37,7 +37,7 @@ Artifact olarak kullanmak için `db` ve `user` yetenekleri gerekir. Herkesin yal
 
 - `index.html`: arayüz, puanlama, vakit hesabı ve piksel sanat motoru (`PX`)
 - `tema.mp3`: tema müziği, dikişsiz döngü
-- `yerel.js`: Claude dışında açılınca devreye giren yerel kayıt
+- `yerel.js`: Claude dışında açılınca devreye giren yerel kayıt ve yedekleme
 
 ## Not
 

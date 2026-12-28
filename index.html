@@ -42,7 +42,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 #lead{font-weight:500}
 #msg{background:#fff;color:#35141c;clip-path:var(--n);box-shadow:inset 0 -4px #d9cfe0;padding:10px 14px 14px;font-weight:500;margin-top:12px}
 #nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
-#nav button{width:48px;font-size:22px;padding:0}#day{text-align:center;line-height:1.3}#day small{display:block;color:var(--soft);font-size:14px}
+#nav button{width:48px;font-size:22px;padding:0}#day{text-align:center;line-height:1.3}#day small{display:block;color:var(--soft);font-size:14px}#day #dun{color:#ffe28a}
 </style>
 <header id="top"><div class="in">
 <div id="ust"><div><time id="saat">--:--:--</time><span id="kalan"></span></div><button id="muz" aria-pressed="false" aria-label="Tema müziği"></button></div>
@@ -376,20 +376,24 @@ function times(s,c){
 const hm=ms=>{const d=new Date(Math.round(ms/6e4)*6e4+108e5);return two(d.getUTCHours())+':'+two(d.getUTCMinutes())};
 
 let db,uid,docs={},me,you,sel,busy=0,chain=Promise.resolve(),seen=false;
-const today=()=>{const n=new Date(),d=iso(n),t=times(d,me?.city);return (t?+n<t[0]:n.getHours()<5)?add(d,-1):d}; // gün imsakta döner
+// tarih gece yarısı değişir; şehir seçiliyse Türkiye saatine göre
+const today=()=>{const n=new Date();return me&&C[me.city]?new Date(+n+108e5).toISOString().slice(0,10):iso(n)};
+// gece yarısı ile imsak arası: dünün yatsısı hâlâ kılınabilir, dün henüz kapanmamış sayılır
+const gece=()=>{const t=times(today(),me?.city);return t?Date.now()<t[0]:new Date().getHours()<5};
+const acik=(d,T)=>d==T||d==add(T,-1)&&gece();
 const mark=(p,d)=>p?.days?.[d]||{};
 const pts=(p,d)=>K.reduce((a,k)=>a+(mark(p,d)[k]||0),0)+(mark(p,d).t?2:0),cnt=(p,d)=>K.filter(k=>mark(p,d)[k]).length;
 function pct(p,from,to,T){
   let g=0,of=0;
   for(let d=from;d<=to&&d<=T;d=add(d,1)){
     if(mark(p,d).m||(d<p.since&&!cnt(p,d)))continue;
-    g+=pts(p,d);of+=d==T&&!mark(p,d).t?2*cnt(p,d):10;
+    g+=pts(p,d);of+=acik(d,T)&&!mark(p,d).t?2*cnt(p,d):10;
   }
   return of?Math.round(100*g/of):null;
 }
 function streak(p,T){
-  let n=0,d=cnt(p,T)==5&&!mark(p,T).m?T:add(T,-1);
-  for(let i=0;i<3650;i++,d=add(d,-1)){if(mark(p,d).m)continue;if(cnt(p,d)<5)break;n++}
+  let n=0,d=T;
+  for(let i=0;i<3650;i++,d=add(d,-1)){if(mark(p,d).m)continue;if(cnt(p,d)<5){if(acik(d,T))continue;break}n++}
   return n;
 }
 function cups(T){
@@ -419,15 +423,16 @@ let soz=-1,sozT; // -1: susuyor
 function sozler(){
   const T=today(),n=Date.now(),t=times(T,me?.city),h=new Date().getHours();
   let c; // 0-4 vakit, -1 kuşluk
-  if(t)c=n<t[1]?0:n<t[2]?-1:n<t[3]?1:n<t[4]?2:n<t[5]?3:4;else c=h<5?4:h<8?0:h<12?-1:h<15?1:h<18?2:h<20?3:4;
+  const G=gece(),B=G?add(T,-1):T; // B: içinde bulunulan namaz günü
+  if(t)c=G?4:n<t[1]?0:n<t[2]?-1:n<t[3]?1:n<t[4]?2:n<t[5]?3:4;else c=h<5?4:h<8?0:h<12?-1:h<15?1:h<18?2:h<20?3:4;
   const cuma=dt(T).getDay()==5&&c<3&&c!=0,ram=T>='2027-02-08'&&T<='2027-03-08';
   const L=[c==-1?'Hayırlı günler efendim.':['Hayırlı sabahlar efendim.','Hayırlı öğlenler efendim.','Hayırlı ikindiler efendim.','Hayırlı akşamlar efendim.','Hayırlı geceler efendim.'][c]];
   if(cuma)L[0]='Hayırlı cumalar efendim.';
   if(T>='2027-03-09'&&T<='2027-03-11')L[0]='Hayırlı bayramlar efendim.';
   if(ram)L.push(c>=3?'Hayırlı iftarlar efendim, afiyet olsun.':'Hayırlı ramazanlar efendim.');
   if(cnt(me,T)==5)L.push('Beş vakit de tamam efendim, Allah kabul etsin.');
-  else if(!mark(me,T).m&&c>=0)L.push(mark(me,T)[K[c]]?`${P[c]} tamam efendim, Allah kabul etsin.`:`${P[c]} vakti girdi efendim.`);
-  if(t){const i=c==-1?1:c+1,at=i<5?t[i?i+1:0]:times(add(T,1),me.city)[0],d=Math.max(1,Math.ceil((at-n)/6e4));
+  else if(!mark(me,B).m&&c>=0)L.push(mark(me,B)[K[c]]?`${P[c]} tamam efendim, Allah kabul etsin.`:G?'Dünün yatsısı imsaka kadar kılınabilir efendim.':`${P[c]} vakti girdi efendim.`);
+  if(t){const i=c==-1?1:c+1,at=G?t[0]:i<5?t[i?i+1:0]:times(add(T,1),me.city)[0],d=Math.max(1,Math.ceil((at-n)/6e4));
     L.push(`${['','Öğleye','İkindiye','Akşama','Yatsıya','İmsaka'][i]} ${d>=60?(d/60|0)+' saat ':''}${d%60?d%60+' dakika ':''}var efendim.`)}
   const g=Math.round((dt('2027-02-08')-dt(iso(new Date())))/864e5);if(g>0)L.push(`Ramazan-ı şerife ${g} gün kaldı efendim.`);
   if(you)L.push(leader>0?'Öndesiniz efendim, tebrik ederim.':leader<0?`${you.nick} önde efendim, size güvenim tam.`:'Yarış başa baş efendim, ikinizi de tebrik ederim.');
@@ -488,7 +493,7 @@ function render(){
   const ld=a==null||b==null?0:Math.sign(a-b);if(leader!==undefined&&ld!==leader)pop($('lead'),1.05);leader=ld;$('bay').style.translate=you?-ld*12+'px':'0';
   const m=you?.msg;$('msg').hidden=!(m&&SAY[m.i]&&Date.now()-m.at<864e5);if(m)$('msg').textContent=`${you.nick}: ${SAY[m.i]}`;
   $('last').textContent=me.msg&&SAY[me.msg.i]?`Son attığın: ${SAY[me.msg.i]}. Bir gün boyunca onun ekranında kalır.`:'Seçtiğin laf bir gün boyunca onun ekranında durur.';
-  $('day').innerHTML=`${sel==T?'Bugün':sel==add(T,-1)?'Dün':dt(sel).toLocaleDateString('tr-TR',{weekday:'long'})}<small>${dt(sel).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</small>`;
+  $('day').innerHTML=`${sel==T?'Bugün':sel==add(T,-1)?'Dün':dt(sel).toLocaleDateString('tr-TR',{weekday:'long'})}<small>${dt(sel).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</small>${sel==T&&gece()&&!mark(me,add(T,-1)).y&&!mark(me,add(T,-1)).m?'<small id="dun">Dünün yatsısı için ‹</small>':''}`;
   $('next').disabled=sel>=T;
   const t=times(sel,me.city),nx=times(add(sel,1),me.city),now=Date.now(),mm=mark(me,sel),ym=mark(you,sel);
   P.forEach((_,i)=>{
@@ -541,14 +546,14 @@ $('jf').onsubmit=async e=>{e.preventDefault();const nick=$('nick').value.trim();
   try{const r=db.doc('marks/'+uid),s=await r.get();if(!s.exists)await r.set({nick,city:$('city').value,since:iso(new Date()),at:Date.now(),days:{}})}
   catch(x){toast(x?.code=='invalid_argument'?'Kaydetme yetkin yok. Seni “Düzenleyici” olarak davet etmesini iste.':'Bağlanamadı, tekrar dene.')}
   $('jb').disabled=false};
-document.querySelector('details').ontoggle=e=>{if(e.target.open&&!$('nick2').value){$('nick2').value=me.nick;$('city2').value=me.city}};
+document.querySelector('#ay details').ontoggle=e=>{if(e.target.open&&!$('nick2').value){$('nick2').value=me.nick;$('city2').value=me.city}};
 $('sf').onsubmit=e=>{e.preventDefault();const nick=$('nick2').value.trim();if(!nick)return;me.nick=nick;me.city=$('city2').value;save({nick,city:me.city});toast('Kaydedildi')};
 
 // canlı saat: şehir seçiliyse Türkiye saati, değilse cihazın saati
 function saat(){
   const n=Date.now(),D=new Date(n),c=me&&C[me.city],q=c?new Date(n+108e5):D,x=c?[q.getUTCHours(),q.getUTCMinutes(),q.getUTCSeconds()]:[D.getHours(),D.getMinutes(),D.getSeconds()];
   $('saat').textContent=x.map(two).join(':');
-  let k='';if(c){const T=today(),t=[...times(T,me.city),times(add(T,1),me.city)[0]],i=t.findIndex(v=>v>n),d=Math.ceil((t[i]-n)/6e4);if(i>0)k=`${['','Güneşe','Öğleye','İkindiye','Akşama','Yatsıya','İmsaka'][i]} ${d>=60?(d/60|0)+' sa ':''}${d%60?d%60+' dk':''}`}
+  let k='';if(c){const T=today(),t=[...times(T,me.city),times(add(T,1),me.city)[0]],i=t.findIndex(v=>v>n),d=Math.ceil((t[i]-n)/6e4);if(i>=0)k=`${['İmsaka','Güneşe','Öğleye','İkindiye','Akşama','Yatsıya','İmsaka'][i]} ${d>=60?(d/60|0)+' sa ':''}${d%60?d%60+' dk':''}`}
   if($('kalan').textContent!==k)$('kalan').textContent=k;
   setTimeout(saat,1000-Date.now()%1000);
 }
@@ -571,19 +576,41 @@ async function muzikAc(){
   calis=true;muzikDurum('Açılıyor');
   try{
     const y=yukle();ses?.resume().catch(()=>{});await y;if(!calis)return;
-    if(yedek)await yedek.play();else{await ses.resume();kisik.gain.setTargetAtTime(.5,ses.currentTime,.25)}
+    if(yedek)await yedek.play();else{if(ses.state!='running')await ses.resume();kisik.gain.setTargetAtTime(.5,ses.currentTime,.25)}
     muzikDurum();
   }catch(e){calis=false;muzikDurum();toast('Müzik açılamadı, tekrar dokun.')}
 }
 function muzikKapat(){calis=false;muzikDurum();yedek?.pause();if(kisik){kisik.gain.setTargetAtTime(0,ses.currentTime,.12);setTimeout(()=>calis||ses.suspend(),600)}}
 const ILK=['click','touchend','keydown'];
 function ilk(e){ILK.forEach(x=>removeEventListener(x,ilk,true));if(!calis&&!e.target.closest?.('#muz'))muzikAc()}
-$('muz').onclick=()=>{ILK.forEach(x=>removeEventListener(x,ilk,true));if(calis){muzikKapat();tercih('0')}else{muzikAc();tercih('1')}};
+$('muz').onclick=()=>{ILK.forEach(x=>removeEventListener(x,ilk,true));if(bekliyor){surdur();return}if(calis){muzikKapat();tercih('0')}else{muzikAc();tercih('1')}};
 if(tercih()!=='0'){
   ILK.forEach(x=>addEventListener(x,ilk,true));
   yukle().then(()=>{if(!calis&&!yedek&&ses.state=='running'&&!document.hidden){ILK.forEach(x=>removeEventListener(x,ilk,true));muzikAc()}});
 }
-document.addEventListener('visibilitychange',()=>{if(!calis)return;if(document.hidden){yedek?.pause();ses?.suspend()}else{yedek?.play().catch(()=>{});ses?.resume()}});
+// sekmeye dönüş: önce kendiliğinden sürdür; tarayıcı izin vermezse ilk dokunuşta sürdür
+let bekliyor=false,deneme=0;
+const caliyor=async()=>{if(yedek)return !yedek.paused;if(ses?.state!='running')return false;const a=ses.currentTime;await new Promise(r=>setTimeout(r,250));return ses.state=='running'&&ses.currentTime>a};
+function birak(){bekliyor=false;deneme=0;ILK.forEach(x=>removeEventListener(x,surdur,true));if(calis)muzikDurum()}
+async function denetle(){
+  if(!calis||document.hidden)return;
+  if(await caliyor()){birak();return}
+  if(!calis||document.hidden||bekliyor)return;
+  bekliyor=true;muzikDurum('Devam et');ILK.forEach(x=>addEventListener(x,surdur,true));
+}
+function surdur(e){
+  if(e?.target.closest?.('#muz')&&e.currentTarget===window)return; // butonun kendi dokunuşu ayrı işlenir
+  if(!yedek&&deneme++>0){ses.close().catch(()=>{});yuk=null;kaynak=kisik=null;birak();muzikAc();return} // ses birimi takıldıysa yeniden kur
+  if(yedek)yedek.play().catch(()=>{});else ses.resume().catch(()=>{});
+  setTimeout(async()=>{if(bekliyor&&calis&&await caliyor())birak()},150);
+}
+function don(){
+  if(!calis)return;
+  if(document.hidden){yedek?.pause();ses?.suspend().catch(()=>{});return}
+  if(yedek)yedek.play().catch(()=>{});else ses?.resume().catch(()=>{});
+  setTimeout(denetle,350);
+}
+document.addEventListener('visibilitychange',don);addEventListener('pageshow',e=>e.persisted&&don());addEventListener('focus',()=>calis&&!bekliyor&&setTimeout(denetle,350));
 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({sel:sel==today()?null:sel,n:$('nick').value,c:$('city').value}));
