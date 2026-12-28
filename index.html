@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",s
 h1,h2,p{margin:0}h2{font:400 34px/1.05 var(--px)}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;background:#453a75;cursor:pointer;transition:transform .15s}
-button:active{transform:scale(.95)}
+button:active{transform:scale(.97)}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius:14px;background:#170f36;padding:8px 12px;font-size:16px}
@@ -131,12 +131,12 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 @keyframes wide{from{transform:scaleX(0)}}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .now h2::after{animation:pulse 2.4s ease-in-out infinite}
-.v button,#ex button,#say button{transition:background-color .2s,color .2s,transform .15s}
+.v button,#ex button,#say button{transition:background-color .28s ease,color .28s ease,transform .18s ease}
 .intro .v,.intro .s{animation:up .55s both}
 .intro #cal i{animation:grow .7s .5s both;transform-origin:bottom}
 .intro .r em{animation:wide .8s .5s both;transform-origin:left}
 #toast:not([hidden]),#msg:not([hidden]){animation:up .35s ease-out}
-.bit{position:fixed;z-index:9;width:8px;height:8px;pointer-events:none;box-shadow:inset -2px -2px #0003,inset 2px 2px #fff8}
+.isik{position:absolute;left:0;top:0;width:100%;height:92px;pointer-events:none;background:linear-gradient(100deg,#fff0 30%,#fff6d033 44%,#fff6d066 50%,#fff6d033 56%,#fff0 70%)}
 </style>
 <div id="toast" role="status" hidden></div>
 
@@ -458,16 +458,14 @@ function ramazan(){
 // hareketler
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const pop=(el,k=1.12)=>calm.matches||el.animate([{transform:'scale(1)'},{transform:`scale(${k})`},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
-function burst(x,y,n,far){
+// dokunulan butonun çevresinde sakin bir halka, vaktin manzarasında soldan sağa ışık
+const halka=el=>calm.matches||el.animate([{boxShadow:'0 0 0 0 #ffffff8c'},{boxShadow:'0 0 0 9px #ffffff00'}],{duration:480,easing:'ease-out'});
+function isik(el,bekle=0){
   if(calm.matches)return;
-  for(let i=0;i<n;i++){
-    const e=document.createElement('i'),a=Math.random()*6.283,l=far*(.4+Math.random()*.6),X=Math.cos(a)*l,Y=Math.sin(a)*l;
-    e.className='bit';e.style.cssText=`left:${x-6}px;top:${y-6}px;background:${['#b9e36c','#ffe88a','#ffa0bd','#fff'][i%4]}`;
-    document.body.append(e);
-    e.animate([{transform:'scale(.3)',opacity:1},{transform:`translate(${X}px,${Y}px) scale(1)`,opacity:1,offset:.55},{transform:`translate(${X*1.1}px,${Y+far*.6}px) scale(.5)`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>e.remove();
-  }
+  const e=document.createElement('i');e.className='isik';el.append(e);
+  e.animate([{transform:'translateX(-100%)'},{transform:'translateX(100%)'}],{duration:900,delay:bekle,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}).onfinish=()=>e.remove();
 }
-const party=()=>[[.5,.35],[.2,.5],[.8,.5]].forEach(([x,y],i)=>setTimeout(()=>burst(innerWidth*x,innerHeight*y,22,190),i*220));
+const party=()=>P.forEach((_,i)=>isik($('v'+i),350+i*130));
 function roll(el,v){ // yüzde sayarak değişir
   const from=el._v;if(from===v)return;el._v=v;cancelAnimationFrame(el._f);
   if(v==null||calm.matches){el.textContent=v==null?'–':'%'+v;return}
@@ -498,7 +496,7 @@ function render(){
     el.querySelector('small').textContent=st?hm(st):'';
     const cur=!!t&&now>=st&&now<en;el.classList.toggle('now',cur);PX.set(band[i],cur?(v?(i==4?2:1):0):-1);
     const pe=el.querySelector('p'),tx=you?`${you.nick}: ${ym.m?'muaf':y==2?'vaktinde':y==1?'kaza':'henüz yok'}`:'';
-    if(pe.textContent!==tx){pe.textContent=tx;if(seenDay===sel&&y){pop(pe);const q=pe.getBoundingClientRect();if(q.top>0&&q.bottom<innerHeight)burst(q.left+50,q.top+8,8,50)}}
+    if(pe.textContent!==tx){pe.textContent=tx;if(seenDay===sel&&y)isik(el);}
     el.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',v==b.dataset.n);b.disabled=!!mm.m;b.setAttribute('aria-label',P[i]+' '+b.textContent)});
   });
   seenDay=sel;
@@ -533,8 +531,8 @@ function show(){
   render();
 }
 
-$('bands').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=K[b.dataset.i],n=+b.dataset.n,was=mark(me,sel)[k];setDay({[k]:was==n?0:n});if(was!=n){PX.cheer(bay);PX.cheer(band[b.dataset.i]);const q=b.getBoundingClientRect();pop(b);burst(q.left+q.width/2,q.top+q.height/2,n==2?14:6,n==2?80:50);if(!was&&cnt(me,sel)==5){toast('Beşte beş. Allah kabul etsin.');party()}}};
-$('tera').onclick=e=>{const n=mark(me,sel).t?0:1;setDay({t:n});if(n){const q=e.target.getBoundingClientRect();pop(e.target);burst(q.left+q.width/2,q.top+q.height/2,18,100);PX.cheer(bay);PX.cheer(tera);toast('Teravih tamam, +2 bonus.')}};
+$('bands').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=K[b.dataset.i],n=+b.dataset.n,was=mark(me,sel)[k];setDay({[k]:was==n?0:n});if(was!=n){PX.cheer(bay);PX.cheer(band[b.dataset.i]);halka(b);isik($('v'+b.dataset.i));if(!was&&cnt(me,sel)==5){toast('Beşte beş. Allah kabul etsin.');party()}}};
+$('tera').onclick=e=>{const n=mark(me,sel).t?0:1;setDay({t:n});if(n){halka(e.target);isik($('v5'));PX.cheer(bay);PX.cheer(tera);toast('Teravih tamam, +2 bonus.')}};
 $('muaf').onclick=()=>setDay({m:mark(me,sel).m?0:1});
 $('prev').onclick=()=>{sel=add(sel,-1);render()};$('next').onclick=()=>{sel=add(sel,1);render()};
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;render();scrollTo({top:0})}};
