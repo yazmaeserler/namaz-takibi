@@ -140,7 +140,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 </style>
 <div id="toast" role="status" hidden></div>
 
-<script src="yerel.js"></script>
+<script src="yerel.js?v=2"></script>
 <script>
 // Piksel sanat motoru: her sahne düşük çözünürlükte çizilir, 2 kat büyütülür
 const PX=(()=>{
@@ -487,7 +487,7 @@ function render(){
   if(!me)return;
   if(!sel||sel>T)sel=T;
   const w=mon(T),a=pct(me,w,T,T),b=you?pct(you,w,T,T):null,f=x=>x==null?'–':'%'+x;
-  roll($('pa'),a);roll($('pb'),b);$('na').textContent=me.nick;$('nb').textContent=you?you.nick:'Bekleniyor';
+  roll($('pa'),a);roll($('pb'),b);$('na').textContent=me.nick;$('nb').textContent=you?you.nick:window.namazOda?.durum()||'Bekleniyor';
   $('ra').style.flexGrow=(a??0)+8;$('rb').style.flexGrow=(b??0)+8;
   $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?`${a==null?you.nick:me.nick} haftayı açtı.`:a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} ${Math.abs(a-b)} puan farkla önde.`;
   const ld=a==null||b==null?0:Math.sign(a-b);if(leader!==undefined&&ld!==leader)pop($('lead'),1.05);leader=ld;$('bay').style.translate=you?-ld*12+'px':'0';
