@@ -45,6 +45,8 @@ if (!window.claude) {
     for (const g in b.days) if (GUN.test(g)) { days[g] = {}; for (const k of 'soiaymt') if ([0, 1, 2].includes(b.days[g]?.[k])) days[g][k] = b.days[g][k]; }
     const o = { nick: b.nick.slice(0, 16), city: String(b.city ?? '-').slice(0, 20), since: GUN.test(b.since) && b.since > '2026-01-01' ? b.since : Object.keys(days).sort()[0] || '2026-12-29', at: +b.at || 0, days };
     if (Number.isInteger(b.msg?.i) && +b.msg.at) o.msg = { i: b.msg.i, at: +b.msg.at };
+    if (+b.cay?.at > 0) o.cay = { at: +b.cay.at };
+    if (+b.icti > 0) o.icti = +b.icti;
     return o;
   };
 

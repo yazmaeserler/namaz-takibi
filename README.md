@@ -10,6 +10,7 @@
 - 7 Şubat 2027 akşamı yatsıyla açılan teravih bölümü (+2 bonus)
 - Canlı saat ve sıradaki vakte kalan süre
 - Açılıp kapatılabilen, özgün 16 bit tarzı tema müziği
+- Rakibe çay gönderme: ekranında belirir, yudumlayınca gönderen görür
 - 5 haftalık takvim ve son 30 günün vakit karşılaştırması
 
 ## Çalıştırma
