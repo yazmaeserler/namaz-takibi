@@ -91,7 +91,8 @@ if (!window.claude) {
   async function dinle() {
     const k = oda, f = await baglan();
     birakDinle?.();
-    birakDinle = f.onSnapshot(f.kol(k), s => {
+    // Bağlantının sunucuyla eşitlendiği an da bildirilsin; kendi kaydını o anda gönderiyoruz.
+    birakDinle = f.onSnapshot(f.kol(k), { includeMetadataChanges: true }, s => {
       if (oda !== k) return;
       if (s.docs.some(d => d.id !== kimlik && d.data().eski?.includes?.(kimlik))) { kop(); soz = 'Bu yarış başka bir cihazına taşınmış. Burada kayıtların duruyor.'; ciz(); return; }
       const ben = s.docs.find(d => d.id === kimlik); if (ben && Array.isArray(ben.data().eski)) eski = ben.data().eski;
@@ -123,7 +124,7 @@ if (!window.claude) {
     eski = id === kimlik ? [] : [id]; ekle(b, true);
     bagli = true; oda = k; const f = await baglan(); await f.setDoc(f.ref(k), { ...kopya(veri.ben), eski }); await gir(k);
   });
-  const yeni = is(async () => { const { k, kisi } = secenek; if (kisi.length > 1) return; if (!veri.ben) { secenek.yeni = true; soz = ''; return; } eski = []; await gir(k); });
+  const yeni = is(async () => { const { k, kisi } = secenek; if (kisi.length > 1) return; eski = []; await gir(k); });
   const ayril = is(async () => { const f = await baglan(), k = oda; await kuyruk; birakDinle?.(); birakDinle = null; await f.deleteDoc(f.ref(k)); kop(); soz = 'Odadan ayrıldın. Kayıtların bu tarayıcıda duruyor.'; });
   const cagir = async () => {
     const url = location.origin + location.pathname + '#oda-' + oda, text = `Namaz yarışına gel. Oda kodu: ${goster(oda)}`;
@@ -144,12 +145,13 @@ if (!window.claude) {
         if (!Object.keys(rakip).length) c.push(el('p', { className: 'hint', textContent: 'Rakibin davetteki bağlantıyı açınca ya da bu kodu girince burada görünür.' }));
         c.push(dug('Daveti gönder', cagir, true));
         if (yer === 'ayar') c.push(onay ? el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, dug('Evet, ayrıl', () => { onay = false; ayril(); }), dug('Vazgeç', () => { onay = false; ciz(); })) : dug('Odadan ayrıl', () => { onay = true; ciz(); }));
-      } else if (secenek && !secenek.yeni) {
-        c.push(el('p', { textContent: `${goster(secenek.k)} odasında ${secenek.kisi.map(x => x.nick).join(' ve ')} var.` }));
-        if (secenek.kisi.length < 2) c.push(dug('Rakip olarak katıl', () => yeni(), true)); else c.push(el('p', { className: 'hint', textContent: 'Oda iki kişilik ve dolu.' }));
+      } else if (secenek) {
+        const formda = !veri.ben && secenek.kisi.length < 2; // davetle gelen yeni kişi: tek adım, adını yazıp Başla
+        c.push(el('p', { textContent: formda ? `${secenek.kisi[0].nick} seni bekliyor. Yukarıya adını yazıp Başla’ya bas.` : `${goster(secenek.k)} odasında ${secenek.kisi.map(x => x.nick).join(' ve ')} var.` }));
+        if (formda); else if (secenek.kisi.length < 2) c.push(dug('Rakip olarak katıl', () => yeni(), true)); else c.push(el('p', { className: 'hint', textContent: 'Oda iki kişilik ve dolu.' }));
         for (const x of secenek.kisi) c.push(dug(`Ben zaten ${x.nick}, kaydımı buraya taşı`, () => benim(x.id)));
         c.push(dug('Vazgeç', () => { secenek = null; davet = ''; ciz(); }));
-      } else if (secenek) c.push(el('p', { textContent: `${goster(secenek.k)} odasına katılıyorsun. Yukarıya adını yazıp Başla’ya bas.` }));
+      }
       else {
         if (yer !== 'giris') c.push(dug('Oda kur', kur, true));
         const g = el('input', { value: yazi || (davet ? goster(davet) : ''), autocomplete: 'off', maxLength: 9, autocapitalize: 'characters' });
@@ -174,7 +176,7 @@ if (!window.claude) {
 
   // Katılma formu doldurulunca bekleyen odaya girilir.
   const ilkSet = db.doc;
-  db.doc = yol => { const d = ilkSet(yol); return { ...d, set: async x => { await d.set(x); if (secenek?.yeni) { const k = secenek.k; eski = []; is(() => gir(k))(); } } }; };
+  db.doc = yol => { const d = ilkSet(yol); return { ...d, set: async x => { await d.set(x); if (secenek && secenek.kisi.length < 2) { const k = secenek.k; eski = []; is(() => gir(k))(); } } }; };
   // Yedekteki ya da eski cihazdaki işaretler eklenir; buradaki dolu işaretler korunur.
   function ekle(temiz) {
     yaz(v => {
