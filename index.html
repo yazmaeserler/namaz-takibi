@@ -111,13 +111,14 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 .r em{display:block;height:14px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),#0000 0 10%);mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),#0000 0 10%)}.r b{font:400 23px/1 var(--px);text-align:right}
 .hint{color:#ddd6ef;font-size:14px;margin-top:8px}
 #sf{display:grid;gap:12px;margin-top:14px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font:400 26px/1.1 var(--px);padding:6px 14px;background:#322c66;list-style:none;border-radius:14px}summary::-webkit-details-marker{display:none}
+#notf{margin-top:16px}#notf label{font-weight:500}#notf>div{display:flex;gap:8px;margin-top:6px}#notf input{flex:1;background:#0d2a2c}#notf button{flex:none}#notk{display:block;margin-top:4px;color:#ddd6ef;font-size:13px}#notk.dol{color:#ffe28a}#msg,#last{overflow-wrap:anywhere}
 #toast{position:fixed;z-index:8;left:16px;right:16px;bottom:20px;margin:auto;max-width:420px;background:#fff;color:#35141c;clip-path:var(--n);box-shadow:inset 0 -4px #d9cfe0;padding:12px 16px 16px;text-align:center;font-weight:500}
 </style>
 <section class="s" id="inv"><div class="in"><h2>Rakibin henüz gelmedi</h2>
 <p class="hint">Sayfanın Paylaş menüsünden sevgilini e-postasıyla “Düzenleyici” (Editor) olarak davet et. Kendi Claude hesabıyla açıp adını yazınca yarış başlar.</p></div></section>
 <section class="s k" id="sk"><div class="in"><h2>Skor tablosu</h2><div class="st" id="st"></div>
 <p class="hint">Seri: beş vaktin hepsi işaretli olan ardışık günler. Kupa: biten haftayı daha yüksek yüzdeyle kapatan alır.</p></div></section>
-<section class="s k" id="talk"><div class="in"><h2>Çay ve laf</h2><button id="cayg"></button><div id="say"></div><p class="hint" id="last"></p></div></section>
+<section class="s k" id="talk"><div class="in"><h2>Çay ve laf</h2><button id="cayg"></button><div id="say"></div><form id="notf"><label for="not">Kendi notun</label><div><input id="not" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Bir şey yaz" aria-describedby="notk"><button class="main" id="notg" disabled>Gönder</button></div><small id="notk">0 / 80</small></form><p class="hint" id="last"></p></div></section>
 <section class="s" id="ta"><div class="in"><h2>Son 5 hafta</h2><div id="wall"><header id="ayad"></header><div id="cal"></div></div><p class="hint">Dolu kare vaktinde, koyu kare kaza, sarı tepe teravih. Bir güne dokun, o günü düzenle.</p></div></section>
 <section class="s" id="gu"><div class="in"><h2>En güçlü vakit kimde?</h2><p class="hint">Son 30 günde vaktinde kılınanlar</p><div id="pr"></div></div></section>
 <section class="s" id="ay"><div class="in"><details><summary><span id="gear"></span>Ad ve şehir ayarı</summary><form id="sf">
@@ -148,7 +149,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 <div id="cay" role="dialog" aria-modal="true" aria-labelledby="cayb" hidden><div><canvas width="112" height="84" aria-hidden="true"></canvas><h2 id="cayb"></h2><p id="cayp"></p><button class="main" id="cayi">Yudumla</button><button id="cays">Sonra</button></div></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="yerel.js?v=4"></script>
+<script src="yerel.js?v=5"></script>
 <script>
 // Piksel sanat motoru: her sahne düşük çözünürlükte çizilir, 2 kat büyütülür
 const PX=(()=>{
@@ -490,6 +491,8 @@ function ramazan(){
   b.textContent=!op?'Kilitli':!ok?'Kapalı':'Kıldım';b.disabled=!ok||!!x.m;b.setAttribute('aria-pressed',!!(ok&&x.t));
   PX.lock(tera,!op);PX.set(tera,ok&&x.t?1:-1);
 }
+// son laf: kendi yazdığı not ya da hazır laf
+const lafi=p=>p?.msg?(typeof p.msg.n=='string'&&p.msg.n.slice(0,80)||SAY[p.msg.i]||''):'';
 // hareketler
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const pop=(el,k=1.12)=>calm.matches||el.animate([{transform:'scale(1)'},{transform:`scale(${k})`},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
@@ -525,8 +528,8 @@ function render(){
   $('ra').style.flexGrow=(a??0)+8;$('rb').style.flexGrow=(b??0)+8;
   $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?(mf(a==null?me:you)?`${a==null?me.nick:you.nick} bugün muaf.`:`${a==null?you.nick:me.nick} haftayı açtı.`):a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} ${Math.abs(a-b)} puan farkla önde.`;
   const ld=a==null||b==null?0:Math.sign(a-b);if(leader!==undefined&&ld!==leader)pop($('lead'),1.05);leader=ld;$('bay').style.translate=you?-ld*12+'px':'0';
-  const m=you?.msg;$('msg').hidden=!(m&&SAY[m.i]&&Date.now()-m.at<864e5);if(m)$('msg').textContent=`${you.nick}: ${SAY[m.i]}`;
-  $('last').textContent=me.msg&&SAY[me.msg.i]?`Son attığın: ${SAY[me.msg.i]}. Bir gün boyunca onun ekranında kalır.`:'Seçtiğin laf bir gün boyunca onun ekranında durur.';
+  const m=you?.msg;$('msg').hidden=!(lafi(you)&&Date.now()-m.at<864e5);if(m)$('msg').textContent=`${you.nick}: ${lafi(you)}`;
+  $('last').textContent=lafi(me)?`Son attığın: “${lafi(me)}” Bir gün boyunca onun ekranında kalır.`:'Seçtiğin laf bir gün boyunca onun ekranında durur.';
   $('day').innerHTML=`${sel==T?'Bugün':sel==add(T,-1)?'Dün':dt(sel).toLocaleDateString('tr-TR',{weekday:'long'})}<small>${dt(sel).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</small>${sel==T&&gece()&&!mark(me,add(T,-1)).y&&!mark(me,add(T,-1)).m?'<small id="dun">Dünün yatsısı için ‹</small>':''}`;
   $('next').disabled=sel>=T;
   const t=times(sel,me.city),nx=times(add(sel,1),me.city),now=Date.now(),mm=mark(me,sel),ym=mark(you,sel);
@@ -539,7 +542,7 @@ function render(){
     el.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',v==b.dataset.n);b.disabled=!!mm.m;b.setAttribute('aria-label',P[i]+' '+b.textContent)});
   });
   seenDay=sel;
-  const rec=x=>x?.msg&&SAY[x.msg.i]&&Date.now()-x.msg.at<864e5?x.msg.at:0,ma=rec(me),ya=rec(you);
+  const rec=x=>lafi(x)&&Date.now()-x.msg.at<864e5?x.msg.at:0,ma=rec(me),ya=rec(you);
   PX.data(vit,{d:[a||0,b||0],two:!!you});PX.data(bah,{two:!!you,say:!ma&&!ya?-1:ma>ya?0:1});
   konus();
   ramazan();
@@ -576,7 +579,7 @@ $('tera').onclick=e=>{const n=mark(me,sel).t?0:1;setDay({t:n});if(n){halka(e.tar
 $('muaf').onclick=()=>setDay({m:mark(me,sel).m?0:1});
 $('prev').onclick=()=>{sel=add(sel,-1);render()};$('next').onclick=()=>{sel=add(sel,1);render()};
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;render();scrollTo({top:0})}};
-$('say').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.msg={i:+b.dataset.i,at:Date.now()};save({msg:me.msg});toast('Gönderildi')};
+$('say').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.msg={i:+b.dataset.i,n:'',at:Date.now()};save({msg:me.msg});toast('Gönderildi')};
 $('jf').onsubmit=async e=>{e.preventDefault();const nick=$('nick').value.trim();if(!nick||!seen)return;$('jb').disabled=true;
   try{const r=db.doc('marks/'+uid),s=await r.get();if(!s.exists)await r.set({nick,city:$('city').value,since:iso(new Date()),at:Date.now(),days:{}})}
   catch(x){toast(x?.code=='invalid_argument'?'Kaydetme yetkin yok. Seni “Düzenleyici” olarak davet etmesini iste.':'Bağlanamadı, tekrar dene.')}
@@ -647,6 +650,11 @@ function don(){
 }
 document.addEventListener('visibilitychange',don);addEventListener('pageshow',e=>e.persisted&&don());addEventListener('focus',()=>calis&&!bekliyor&&setTimeout(denetle,350));
 
+// Kendi notu: en çok 80 harf; hazır lafın yerini alır
+const notSay=()=>{const n=$('not').value.length;$('notk').textContent=n+' / 80';$('notk').className=n>=80?'dol':'';$('notg').disabled=!$('not').value.trim()};
+$('not').oninput=notSay;
+$('notf').onsubmit=e=>{e.preventDefault();const n=$('not').value.replace(/\s+/g,' ').trim().slice(0,80);if(!n||!me)return;me.msg={i:-1,n,at:Date.now()};save({msg:me.msg});$('not').value='';notSay();toast('Notun gönderildi')};
+
 // Çay ikramı: gönderen kendi kaydına cay.at yazar; içen, aynı zamanı icti olarak yazar
 const cayS=PX.cay($('cay').querySelector('canvas'));let cayAt=0,cayAtla=0,cayBusy=false,cayOdak;
 const taze=x=>x?.cay?.at&&Date.now()-x.cay.at<864e5?x.cay.at:0;
@@ -670,9 +678,9 @@ $('cay').onkeydown=e=>{if(e.key==='Escape'){if(!cayBusy)cayAtla=cayAt;cayKapat()
 $('cayg').onclick=e=>{if(e.currentTarget.dataset.i){cayAtla=0;cayGoster();return}me.cay={at:Date.now()};save({cay:me.cay});PX.cheer(bay);toast(`Çay yola çıktı. ${you.nick} ekranında görecek.`)};
 
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({sel:sel==today()?null:sel,n:$('nick').value,c:$('city').value}));
+hot?.snapshot?.(()=>({sel:sel==today()?null:sel,n:$('nick').value,nt:$('not').value,c:$('city').value}));
 async function start(d){
-  if(d?.sel)sel=d.sel;if(d?.n)$('nick').value=d.n;if(d?.c)$('city').value=d.c;
+  if(d?.sel)sel=d.sel;if(d?.n)$('nick').value=d.n;if(d?.nt){$('not').value=d.nt;notSay()}if(d?.c)$('city').value=d.c;
   const late=setTimeout(()=>{if(!seen)state('Bağlantı yavaş, bekleniyor…')},10000);
   try{const[x,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);db=x;uid=await u?.id?.()}catch(e){}
   if(!db||!uid){clearTimeout(late);state('Yarışa girmek için bu sayfayı Claude hesabınla giriş yaparak aç.');return}
