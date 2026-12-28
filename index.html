@@ -26,8 +26,9 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 <style>
 #top{position:relative;overflow:hidden;background:#2b1747;padding-block:18px 14px}
 #top .in{position:relative}#bay{position:absolute;left:50%;top:-14px;margin-left:-40px;width:80px;height:92px;padding:0!important;background:none;transition:translate .6s}
-#bub{width:fit-content;max-width:100%;margin:10px auto 0;background:#fff;color:#35141c;clip-path:var(--n);box-shadow:inset 0 -4px #d9cfe0;padding:8px 16px 12px;text-align:center;font-weight:500;line-height:1.35}
-#tail{width:16px;height:8px;margin:0 auto;background:#fff;clip-path:polygon(0 0,100% 0,100% 50%,75% 50%,75% 100%,25% 100%,25% 50%,0 50%)}#bay canvas,#bye canvas{display:block;width:80px;height:92px;image-rendering:pixelated}
+#bub{width:fit-content;max-width:100%;margin:0 auto;background:#fff;color:#35141c;clip-path:var(--n);box-shadow:inset 0 -4px #d9cfe0;padding:8px 16px 12px;text-align:center;font-weight:500;line-height:1.35}
+#say1{position:absolute;z-index:5;left:0;right:0;top:80px;pointer-events:none;transform-origin:50% 0}
+#tail{display:block;width:16px;height:8px;margin:0 auto;background:#fff;clip-path:polygon(25% 0,75% 0,75% 50%,100% 50%,100% 100%,0 100%,0 50%,25% 50%)}#bay canvas,#bye canvas{display:block;width:80px;height:92px;image-rendering:pixelated}
 #top h1{font-size:17px;font-weight:500;color:var(--soft)}
 .sc{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:10px}
 .sc div:last-child{text-align:right}
@@ -43,8 +44,8 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 </style>
 <header id="top"><div class="in">
 <h1>Bu haftanın yarışı</h1>
-<div id="score" hidden><p id="bub" aria-live="polite"></p><div id="tail"></div>
-<div class="sc"><button id="bay" aria-label="Bay Güllaç ile konuş"><canvas></canvas></button><div class="a"><b id="pa">–</b><span id="na"></span></div><div class="b"><b id="pb">–</b><span id="nb"></span></div></div>
+<div id="score" hidden>
+<div class="sc"><button id="bay" aria-label="Bay Güllaç ile konuş"><canvas></canvas></button><section id="say1" aria-live="polite"><i id="tail" hidden></i><p id="bub" hidden></p></section><div class="a"><b id="pa">–</b><span id="na"></span></div><div class="b"><b id="pb">–</b><span id="nb"></span></div></div>
 <div id="rope"><i id="ra"></i><i id="rb"></i></div>
 <p id="lead"></p><p id="msg" hidden></p>
 <div id="nav"><button id="prev" aria-label="Önceki gün">‹</button><div id="day"></div><button id="next" aria-label="Sonraki gün">›</button></div>
@@ -409,8 +410,8 @@ $('gear').innerHTML=PX.icon('gear');$('inv').querySelector('h2').insertAdjacentH
 const vit=PX.add($('sk'),8),bah=PX.add($('talk'),9);
 const tera=PX.add($('v5'),7);
 const band=P.map((_,i)=>PX.add($('v'+i),i)),bay=PX.solo($('bay').firstChild);PX.add($('top'),5);PX.add($('join'),0,0);PX.add($('foot'),6,2,.62);
-// Bay Güllaç'ın sözleri: önce vakte göre selam, dokundukça sıradaki söz
-let soz=0,sozT;
+// Bay Güllaç'ın sözleri: yalnızca dokununca konuşur; önce vakte göre selam, sonra sıradaki söz
+let soz=-1,sozT; // -1: susuyor
 function sozler(){
   const T=today(),n=Date.now(),t=times(T,me?.city),h=new Date().getHours();
   let c; // 0-4 vakit, -1 kuşluk
@@ -421,7 +422,7 @@ function sozler(){
   if(T>='2027-03-09'&&T<='2027-03-11')L[0]='Hayırlı bayramlar efendim.';
   if(ram)L.push(c>=3?'Hayırlı iftarlar efendim, afiyet olsun.':'Hayırlı ramazanlar efendim.');
   if(cnt(me,T)==5)L.push('Beş vakit de tamam efendim, Allah kabul etsin.');
-  else if(!mark(me,T).m&&c>=0)L.push(mark(me,T)[K[c]]?`${P[c]} tamam efendim, Allah kabul etsin.`:`${P[c]} vaktindeyiz efendim, hatırlatmak isterim.`);
+  else if(!mark(me,T).m&&c>=0)L.push(mark(me,T)[K[c]]?`${P[c]} tamam efendim, Allah kabul etsin.`:`${P[c]} vakti girdi efendim.`);
   if(t){const i=c==-1?1:c+1,at=i<5?t[i?i+1:0]:times(add(T,1),me.city)[0],d=Math.max(1,Math.ceil((at-n)/6e4));
     L.push(`${['','Öğleye','İkindiye','Akşama','Yatsıya','İmsaka'][i]} ${d>=60?(d/60|0)+' saat ':''}${d%60?d%60+' dakika ':''}var efendim.`)}
   const g=Math.round((dt('2027-02-08')-dt(iso(new Date())))/864e5);if(g>0)L.push(`Ramazan-ı şerife ${g} gün kaldı efendim.`);
@@ -429,8 +430,14 @@ function sozler(){
   L.push('Size bir tabak güllaç ikram edeyim efendim.');
   return L;
 }
-function konus(){const L=sozler(),x=L[soz%L.length];if($('bub').textContent!==x)$('bub').textContent=x}
-$('bay').onclick=()=>{soz=(soz+1)%sozler().length;konus();PX.cheer(bay);calm.matches||$('bub').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],160);clearTimeout(sozT);sozT=setTimeout(()=>{soz=0;konus()},9000)};
+function konus(){$('bub').hidden=$('tail').hidden=soz<0;if(soz<0)return;const L=sozler(),x=L[soz%L.length];if($('bub').textContent!==x)$('bub').textContent=x}
+let balon;
+const oynat=(kare,ms)=>{balon?.cancel();balon=calm.matches?null:$('say1').animate(kare,{duration:ms,easing:'ease-out',fill:'forwards'});return balon};
+function sus(){soz=-1;const a=oynat([{transform:'scale(1)',opacity:1},{transform:'scale(1.05)',opacity:1,offset:.3},{transform:'scale(0)',opacity:0}],240);if(a)a.onfinish=()=>{if(soz<0)konus()};else konus()}
+$('bay').onclick=()=>{
+  const yeni=soz<0;soz=(soz+1)%sozler().length;konus();PX.cheer(bay);
+  oynat(yeni?[{transform:'scale(0)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.65},{transform:'scale(1)',opacity:1}]:[{transform:'scale(.92)',opacity:1},{transform:'scale(1.03)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],yeni?280:170);
+  clearTimeout(sozT);sozT=setTimeout(sus,2500)};
 $('say').innerHTML=SAY.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
 for(const i of['city','city2'])$(i).innerHTML=Object.keys(C).map(c=>`<option>${c}</option>`).join('')+'<option value="-">Listede yok, vakit gösterme</option>';
 
