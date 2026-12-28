@@ -35,7 +35,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 .sc{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:10px}
 .sc div:last-child{text-align:right}
 .sc b{display:block;font-family:var(--px);font-size:62px;line-height:.85;font-weight:400;line-height:1.05}
-.sc span{overflow-wrap:anywhere}.a{color:var(--me)}.b{color:var(--you)}
+.sc span{overflow-wrap:anywhere}.sc small{display:block;font-size:14px;line-height:1.4;color:var(--soft)}.a{color:var(--me)}.b{color:var(--you)}
 #rope{display:flex;gap:4px;height:20px;margin:8px 0 8px}
 #rope i{clip-path:var(--n);background-image:repeating-linear-gradient(90deg,#0000 0 12px,#0003 12px 16px)!important;box-shadow:inset 0 4px #fff7,inset 0 -4px #0003;transition:flex-grow .5s}
 #ra{background-color:var(--me)}#rb{background-color:var(--you)}
@@ -48,7 +48,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 <div id="ust"><div><time id="saat">--:--:--</time><span id="kalan"></span></div><button id="muz" aria-pressed="false" aria-label="Tema müziği"></button></div>
 <h1>Bu haftanın yarışı</h1>
 <div id="score" hidden>
-<div class="sc"><button id="bay" aria-label="Bay Güllaç ile konuş"><canvas></canvas></button><section id="say1" aria-live="polite"><i id="tail" hidden></i><p id="bub" hidden></p></section><div class="a"><b id="pa">–</b><span id="na"></span></div><div class="b"><b id="pb">–</b><span id="nb"></span></div></div>
+<div class="sc"><button id="bay" aria-label="Bay Güllaç ile konuş"><canvas></canvas></button><section id="say1" aria-live="polite"><i id="tail" hidden></i><p id="bub" hidden></p></section><div class="a"><b id="pa">–</b><span id="na"></span><small id="wa"></small></div><div class="b"><b id="pb">–</b><span id="nb"></span><small id="wb"></small></div></div>
 <div id="rope"><i id="ra"></i><i id="rb"></i></div>
 <p id="lead"></p><p id="msg" hidden></p>
 <div id="nav"><button id="prev" aria-label="Önceki gün">‹</button><div id="day"></div><button id="next" aria-label="Sonraki gün">›</button></div>
@@ -86,7 +86,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 <div id="bands"></div>
 <section class="v" id="v5"><div class="in"><div><h2>Teravih<small></small></h2><p></p></div><div class="bt"><button id="tera" aria-pressed="false">Kilitli</button></div></div></section>
 <div id="ex"><div class="in"><button id="muaf" aria-pressed="false">Bu gün muafım</button>
-<p>Muaf günler yüzdeye girmez, seriyi bozmaz. Vaktinde 2, kaza 1 puan. Ramazan’da teravih +2 bonus; kılmasan da yüzden düşmez.</p></div></div>
+<p>Muaf günler yüzdeye girmez, seriyi bozmaz. Vaktinde 2, kaza 1 puan. Üstteki yüzde, haftayı ne kadar vaktinde geçirdiğindir; hepsi vaktindeyse %100’de kalır. Ramazan’da teravih +2 bonus; kılmasan da yüzden düşmez.</p></div></div>
 
 <style>
 .s{position:relative;overflow:hidden;padding-block:30px}.s .in{position:relative}
@@ -487,9 +487,13 @@ function render(){
   if(!me)return;
   if(!sel||sel>T)sel=T;
   const w=mon(T),a=pct(me,w,T,T),b=you?pct(you,w,T,T):null,f=x=>x==null?'–':'%'+x;
-  roll($('pa'),a);roll($('pb'),b);$('na').textContent=me.nick;$('nb').textContent=you?you.nick:window.namazOda?.durum()||'Bekleniyor';
+  roll($('pa'),a);roll($('pb'),b);
+  // haftalık puan her işarette artar; yüzde ise vaktinde kılma oranıdır
+  const hp=p=>{let n=0;for(let d=w;d<=T;d=add(d,1))if(!mark(p,d).m)n+=pts(p,d);return n},mf=p=>!!mark(p,T).m;
+  if(a==null)$('pa').textContent=mf(me)?'Muaf':'–';if(b==null)$('pb').textContent=you&&mf(you)?'Muaf':'–';
+  $('wa').textContent=hp(me)+' puan';$('wb').textContent=you?hp(you)+' puan':'';$('na').textContent=me.nick;$('nb').textContent=you?you.nick:window.namazOda?.durum()||'Bekleniyor';
   $('ra').style.flexGrow=(a??0)+8;$('rb').style.flexGrow=(b??0)+8;
-  $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?`${a==null?you.nick:me.nick} haftayı açtı.`:a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} ${Math.abs(a-b)} puan farkla önde.`;
+  $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?(mf(a==null?me:you)?`${a==null?me.nick:you.nick} bugün muaf.`:`${a==null?you.nick:me.nick} haftayı açtı.`):a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} ${Math.abs(a-b)} puan farkla önde.`;
   const ld=a==null||b==null?0:Math.sign(a-b);if(leader!==undefined&&ld!==leader)pop($('lead'),1.05);leader=ld;$('bay').style.translate=you?-ld*12+'px':'0';
   const m=you?.msg;$('msg').hidden=!(m&&SAY[m.i]&&Date.now()-m.at<864e5);if(m)$('msg').textContent=`${you.nick}: ${SAY[m.i]}`;
   $('last').textContent=me.msg&&SAY[me.msg.i]?`Son attığın: ${SAY[me.msg.i]}. Bir gün boyunca onun ekranında kalır.`:'Seçtiğin laf bir gün boyunca onun ekranında durur.';
