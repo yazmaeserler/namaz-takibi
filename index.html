@@ -86,7 +86,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 <div id="bands" data-t="vakit"></div>
 <section class="v" id="v5" data-t="vakit"><div class="in"><div><h2>Teravih<small></small></h2><p></p></div><div class="bt"><button id="tera" aria-pressed="false">Kilitli</button></div></div></section>
 <div id="ex" data-t="vakit"><div class="in"><button id="muaf" aria-pressed="false">Bu gün muafım</button>
-<p>Muaf günler yüzdeye girmez, seriyi bozmaz. Vaktinde 2, kaza 1 puan. Üstteki yüzde, haftayı ne kadar vaktinde geçirdiğindir; hepsi vaktindeyse %100’de kalır. Ramazan’da teravih +2 bonus; kılmasan da yüzden düşmez.</p></div></div>
+<p>Biriniz muafsa, diğerinin o günkü puanı ona da yazılır ve gün eşit biter. Muaf gün seriyi bozmaz. Vaktinde 2, kaza 1 puan. Üstteki yüzde, haftayı ne kadar vaktinde geçirdiğindir; hepsi vaktindeyse %100’de kalır. Ramazan’da teravih +2 bonus; kılmasan da yüzden düşmez.</p></div></div>
 
 <style>
 .s{position:relative;overflow:hidden;padding-block:30px}.s .in{position:relative}
@@ -503,11 +503,13 @@ const gece=()=>{const t=times(today(),me?.city);return t?Date.now()<t[0]:new Dat
 const acik=(d,T)=>d==T||d==add(T,-1)&&gece();
 const mark=(p,d)=>p?.days?.[d]||{};
 const pts=(p,d)=>K.reduce((a,k)=>a+(mark(p,d)[k]||0),0)+(mark(p,d).t?2:0),cnt=(p,d)=>K.filter(k=>mark(p,d)[k]).length;
+// muaf günde rakibin o günkü puanı aynen yazılır, gün eşit biter; ikisi de muafsa gün sayılmaz
+const kim=(p,d)=>{if(!mark(p,d).m)return p;const q=p===me?you:me;return q&&!mark(q,d).m?q:null};
 function pct(p,from,to,T){
   let g=0,of=0;
   for(let d=from;d<=to&&d<=T;d=add(d,1)){
-    if(mark(p,d).m||(d<p.since&&!cnt(p,d)))continue;
-    g+=pts(p,d);of+=acik(d,T)&&!mark(p,d).t?2*cnt(p,d):10;
+    const q=kim(p,d);if(!q||(d<q.since&&!cnt(q,d)))continue;
+    g+=pts(q,d);of+=acik(d,T)&&!mark(q,d).t?2*cnt(q,d):10;
   }
   return of?Math.round(100*g/of):null;
 }
@@ -612,11 +614,11 @@ function render(){
   const w=mon(T),a=pct(me,w,T,T),b=you?pct(you,w,T,T):null,f=x=>x==null?'–':'%'+x;
   roll($('pa'),a);roll($('pb'),b);
   // haftalık puan her işarette artar; yüzde ise vaktinde kılma oranıdır
-  const hp=p=>{let n=0;for(let d=w;d<=T;d=add(d,1))if(!mark(p,d).m)n+=pts(p,d);return n},mf=p=>!!mark(p,T).m;
+  const hp=p=>{let n=0;for(let d=w;d<=T;d=add(d,1)){const q=kim(p,d);if(q)n+=pts(q,d)}return n},mf=p=>!!mark(p,T).m;
   if(a==null)$('pa').textContent=mf(me)?'Muaf':'–';if(b==null)$('pb').textContent=you&&mf(you)?'Muaf':'–';
-  $('wa').textContent=hp(me)+' puan';$('wb').textContent=you?hp(you)+' puan':'';$('na').textContent=me.nick;$('nb').textContent=you?you.nick:window.namazOda?.durum()||'Bekleniyor';
+  $('wa').textContent=hp(me)+' puan'+(mf(me)?', muaf':'');$('wb').textContent=you?hp(you)+' puan'+(mf(you)?', muaf':''):'';$('na').textContent=me.nick;$('nb').textContent=you?you.nick:window.namazOda?.durum()||'Bekleniyor';
   $('ra').style.flexGrow=(a??0)+8;$('rb').style.flexGrow=(b??0)+8;
-  $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?(mf(a==null?me:you)?`${a==null?me.nick:you.nick} bugün muaf.`:`${a==null?you.nick:me.nick} haftayı açtı.`):a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} %${Math.abs(a-b)} farkla önde.`;
+  $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?mf(me)&&mf(you)?'Bugün ikiniz de muafsınız.':'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?(mf(a==null?me:you)?`${a==null?me.nick:you.nick} bugün muaf.`:`${a==null?you.nick:me.nick} haftayı açtı.`):a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} %${Math.abs(a-b)} farkla önde.`;
   const ld=a==null||b==null?0:Math.sign(a-b);if(leader!==undefined&&ld!==leader)pop($('lead'),1.05);leader=ld;$('bay').style.translate=you?-ld*12+'px':'0';
   const m=you?.msg;$('msg').hidden=!(lafi(you)&&Date.now()-m.at<864e5);if(m)$('msg').textContent=`${you.nick}: ${lafi(you)}`;
   $('last').textContent=lafi(me)?`Son attığın: “${lafi(me)}” Bir gün boyunca onun ekranında kalır.`:'Seçtiğin laf bir gün boyunca onun ekranında durur.';
@@ -642,7 +644,7 @@ function render(){
   PX.set(bay,cnt(me,T)==5?1:0);
   $('muaf').setAttribute('aria-pressed',!!mm.m);$('muaf').innerHTML=PX.icon('tea')+(mm.m?'Muaf işaretli, geri al':'Bu gün muafım');
   $('inv').hidden=!!you;$('talk').hidden=!you;
-  const c=cups(T),all=p=>p?Object.keys(p.days||{}).filter(d=>!mark(p,d).m).reduce((s,d)=>s+pts(p,d),0):'–';
+  const c=cups(T),all=p=>p?Object.keys(p.days||{}).reduce((s,d)=>{const q=kim(p,d);return s+(q?pts(q,d):0)},0):'–';
   $('st').innerHTML=`<div class="hd"><span></span><span class="n a">${esc(me.nick)}</span><span class="n b">${esc(you?you.nick:'–')}</span></div>`+[['Günlük seri',streak(me,T),you?streak(you,T):'–'],['Hafta kupası',c[0],you?c[1]:'–'],['Toplam puan',all(me),all(you)],...(Date.now()>=ops()?[['Teravih',tc(me),you?tc(you):'–']]:[])].map((r,i)=>`<div><span>${IC[i]}${r[0]}</span><b class="a ${r[1]<r[2]?'lo':''}">${r[1]}</b><b class="b ${r[2]<r[1]?'lo':''}">${r[2]}</b></div>`).join('');
   const from=add(w,-28);let h=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<span>${x}</span>`).join('');
   // her gün beş katlı iki sütun: en alt kat sabah, en üst yatsı

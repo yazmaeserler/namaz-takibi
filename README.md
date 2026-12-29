@@ -5,7 +5,7 @@
 ## Özellikler
 
 - Vaktinde 2, kaza 1 puan; haftalık yüzde, günlük seri ve hafta kupası
-- Seriyi ve yüzdeyi bozmayan muaf gün
+- Muaf gün: seri bozulmaz, rakibin o günkü puanı muaf olana da yazılır
 - 37 şehir için hesaplanan vakitler
 - 7 Şubat 2027 akşamı yatsıyla açılan teravih bölümü (+2 bonus)
 - Canlı saat ve sıradaki vakte kalan süre
