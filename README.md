@@ -11,6 +11,7 @@
 - Canlı saat ve sıradaki vakte kalan süre
 - Açılıp kapatılabilen, özgün 16 bit tarzı tema müziği
 - Rakibe çay gönderme: ekranında belirir, yudumlayınca gönderen görür
+- 15 rozet ve her rozetin açtığı parçalarla lokum dolabı
 - 5 haftalık takvim ve son 30 günün vakit karşılaştırması
 
 ## Çalıştırma

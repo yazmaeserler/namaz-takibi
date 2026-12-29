@@ -47,6 +47,7 @@ if (!window.claude) {
     if (Number.isInteger(b.msg?.i) && +b.msg.at) o.msg = { i: b.msg.i, n: typeof b.msg.n === 'string' ? b.msg.n.slice(0, 80) : '', at: +b.msg.at };
     if (+b.cay?.at > 0) o.cay = { at: +b.cay.at };
     if (+b.icti > 0) o.icti = +b.icti;
+    if (b.giy && typeof b.giy === 'object') { o.giy = {}; for (const k of 'lty') if (/^[a-z]{0,10}$/.test(b.giy[k] ?? 0)) o.giy[k] = b.giy[k]; }
     return o;
   };
 
