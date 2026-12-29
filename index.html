@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>İkimizin namaz takibi</title>
-<meta name="claude:search" content="Turkish two-player prayer (namaz) tracker. Each person marks the five daily prayers as on time or made up, and a shared weekly score, streaks and trophies compare the two. Five stacked pixel-art landscapes run from dawn to night, in chunky pixel frames, with pistachio and rose lokum characters and a mascot in a bow tie shaped like the layered milk dessert güllaç. It has a live clock and an optional 16-bit theme tune. A sixth, padlocked tarawih (teravih) scene opens in Ramadan 2027. Also known as a couples habit tracker or namaz çetelesi.">
+<meta name="claude:search" content="Turkish two-player prayer (namaz) tracker. Each person marks the five daily prayers as on time or made up, and a shared weekly score, streaks and trophies compare the two. Five tabs with pixel icons hold prayer times, scores, tea and notes, a calendar and settings. Five stacked pixel-art landscapes run from dawn to night, in chunky pixel frames, with pistachio and rose lokum characters and a mascot in a bow tie shaped like the layered milk dessert güllaç. It has a live clock and an optional 16-bit theme tune. A sixth, padlocked tarawih (teravih) scene opens in Ramadan 2027. Also known as a couples habit tracker or namaz çetelesi.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +21,7 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 .main{background:var(--me);color:#0d2b24;font-weight:700}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body data-tab="vakit">
 
 <style>
 #top{position:relative;overflow:hidden;background:#2b1747;padding-block:18px 14px}
@@ -46,12 +46,12 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 </style>
 <header id="top"><div class="in">
 <div id="ust"><div><time id="saat">--:--:--</time><span id="kalan"></span></div><button id="muz" aria-pressed="false" aria-label="Tema müziği"></button></div>
-<h1>Bu haftanın yarışı</h1>
+<h1 data-t="vakit skor">Bu haftanın yarışı</h1>
 <div id="score" hidden>
-<div class="sc"><button id="bay" aria-label="Bay Güllaç ile konuş"><canvas></canvas></button><section id="say1" aria-live="polite"><i id="tail" hidden></i><p id="bub" hidden></p></section><div class="a"><b id="pa">–</b><span id="na"></span><small id="wa"></small></div><div class="b"><b id="pb">–</b><span id="nb"></span><small id="wb"></small></div></div>
-<div id="rope"><i id="ra"></i><i id="rb"></i></div>
-<p id="lead"></p><p id="msg" hidden></p>
-<div id="nav"><button id="prev" aria-label="Önceki gün">‹</button><div id="day"></div><button id="next" aria-label="Sonraki gün">›</button></div>
+<div class="sc" data-t="vakit skor"><button id="bay" aria-label="Bay Güllaç ile konuş"><canvas></canvas></button><section id="say1" aria-live="polite"><i id="tail" hidden></i><p id="bub" hidden></p></section><div class="a"><b id="pa">–</b><span id="na"></span><small id="wa"></small></div><div class="b"><b id="pb">–</b><span id="nb"></span><small id="wb"></small></div></div>
+<div id="rope" data-t="vakit skor"><i id="ra"></i><i id="rb"></i></div>
+<p id="lead" data-t="vakit skor"></p><p id="msg" data-t="vakit skor cay" hidden></p>
+<div id="nav" data-t="vakit"><button id="prev" aria-label="Önceki gün">‹</button><div id="day"></div><button id="next" aria-label="Sonraki gün">›</button></div>
 </div>
 <p id="state" role="status">Yükleniyor…</p>
 </div></header>
@@ -83,9 +83,9 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 #ex p{font-size:14px;color:var(--soft);margin-top:8px}
 </style>
 <main id="app" hidden>
-<div id="bands"></div>
-<section class="v" id="v5"><div class="in"><div><h2>Teravih<small></small></h2><p></p></div><div class="bt"><button id="tera" aria-pressed="false">Kilitli</button></div></div></section>
-<div id="ex"><div class="in"><button id="muaf" aria-pressed="false">Bu gün muafım</button>
+<div id="bands" data-t="vakit"></div>
+<section class="v" id="v5" data-t="vakit"><div class="in"><div><h2>Teravih<small></small></h2><p></p></div><div class="bt"><button id="tera" aria-pressed="false">Kilitli</button></div></div></section>
+<div id="ex" data-t="vakit"><div class="in"><button id="muaf" aria-pressed="false">Bu gün muafım</button>
 <p>Muaf günler yüzdeye girmez, seriyi bozmaz. Vaktinde 2, kaza 1 puan. Üstteki yüzde, haftayı ne kadar vaktinde geçirdiğindir; hepsi vaktindeyse %100’de kalır. Ramazan’da teravih +2 bonus; kılmasan da yüzden düşmez.</p></div></div>
 
 <style>
@@ -114,18 +114,36 @@ input,select{width:100%;min-height:48px;border:1px solid #ffffff55;border-radius
 #notf{margin-top:16px}#notf label{font-weight:500}#notf>div{display:flex;gap:8px;margin-top:6px}#notf input{flex:1;background:#0d2a2c}#notf button{flex:none}#notk{display:block;margin-top:4px;color:#ddd6ef;font-size:13px}#notk.dol{color:#ffe28a}#msg,#last{overflow-wrap:anywhere}
 #toast{position:fixed;z-index:8;left:16px;right:16px;bottom:20px;margin:auto;max-width:420px;background:#fff;color:#35141c;clip-path:var(--n);box-shadow:inset 0 -4px #d9cfe0;padding:12px 16px 16px;text-align:center;font-weight:500}
 </style>
-<section class="s" id="inv"><div class="in"><h2>Rakibin henüz gelmedi</h2>
+<section class="s" id="inv" data-t="vakit skor cay"><div class="in"><h2>Rakibin henüz gelmedi</h2>
 <p class="hint">Sayfanın Paylaş menüsünden sevgilini e-postasıyla “Düzenleyici” (Editor) olarak davet et. Kendi Claude hesabıyla açıp adını yazınca yarış başlar.</p></div></section>
-<section class="s k" id="sk"><div class="in"><h2>Skor tablosu</h2><div class="st" id="st"></div>
+<section class="s k" id="sk" data-t="skor"><div class="in"><h2>Skor tablosu</h2><div class="st" id="st"></div>
 <p class="hint">Seri: beş vaktin hepsi işaretli olan ardışık günler. Kupa: biten haftayı daha yüksek yüzdeyle kapatan alır.</p></div></section>
-<section class="s k" id="talk"><div class="in"><h2>Çay ve laf</h2><button id="cayg"></button><div id="say"></div><form id="notf"><label for="not">Kendi notun</label><div><input id="not" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Bir şey yaz" aria-describedby="notk"><button class="main" id="notg" disabled>Gönder</button></div><small id="notk">0 / 80</small></form><p class="hint" id="last"></p></div></section>
-<section class="s" id="ta"><div class="in"><h2>Son 5 hafta</h2><div id="wall"><header id="ayad"></header><div id="cal"></div></div><p class="hint">Dolu kare vaktinde, koyu kare kaza, sarı tepe teravih. Bir güne dokun, o günü düzenle.</p></div></section>
-<section class="s" id="gu"><div class="in"><h2>En güçlü vakit kimde?</h2><p class="hint">Son 30 günde vaktinde kılınanlar</p><div id="pr"></div></div></section>
-<section class="s" id="ay"><div class="in"><details><summary><span id="gear"></span>Ad ve şehir ayarı</summary><form id="sf">
+<section class="s k" id="talk" data-t="cay"><div class="in"><h2>Çay ve laf</h2><button id="cayg"></button><div id="say"></div><form id="notf"><label for="not">Kendi notun</label><div><input id="not" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Bir şey yaz" aria-describedby="notk"><button class="main" id="notg" disabled>Gönder</button></div><small id="notk">0 / 80</small></form><p class="hint" id="last"></p></div></section>
+<section class="s" id="ta" data-t="takvim"><div class="in"><h2>Son 5 hafta</h2><div id="wall"><header id="ayad"></header><div id="cal"></div></div><p class="hint">Dolu kare vaktinde, koyu kare kaza, sarı tepe teravih. Bir güne dokun, o gün Vakitler’de açılsın.</p></div></section>
+<section class="s" id="gu" data-t="skor"><div class="in"><h2>En güçlü vakit kimde?</h2><p class="hint">Son 30 günde vaktinde kılınanlar</p><div id="pr"></div></div></section>
+<section class="s" id="ay" data-t="ayar"><div class="in"><details><summary><span id="gear"></span>Ad ve şehir ayarı</summary><form id="sf">
 <label>Adın<input id="nick2" maxlength="16" required autocomplete="off"></label><label>Şehrin<select id="city2"></select></label><button class="main">Kaydet</button></form></details>
 <p class="hint">Vakitler hesapla bulunur, birkaç dakika sapabilir. Kesin vakit için Diyanet takvimine bak.</p></div></section>
 </main>
 <footer id="foot" hidden></footer>
+
+<style>
+body[data-tab=vakit] [data-t]:not([data-t~=vakit]){display:none!important}
+body[data-tab=skor] [data-t]:not([data-t~=skor]){display:none!important}
+body[data-tab=cay] [data-t]:not([data-t~=cay]){display:none!important}
+body[data-tab=takvim] [data-t]:not([data-t~=takvim]){display:none!important}
+body[data-tab=ayar] [data-t]:not([data-t~=ayar]){display:none!important}
+#tabs{position:fixed;z-index:7;left:0;right:0;bottom:0;background:#1a1238;box-shadow:0 -4px #35275f;padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:auto;padding:5px 6px}
+#tabs button{position:relative;display:grid;justify-items:center;gap:3px;min-height:58px;padding:7px 0 4px;background:none;color:#b9aee0;font-size:13px;line-height:1.2;border-radius:14px}
+#tabs .ic{width:24px;height:24px;margin:0;display:block;opacity:.6}
+#tabs button[aria-current]{background:#3a2d6b;color:#fff;font-weight:500}#tabs button[aria-current] .ic{opacity:1}
+#tabs button.yeni::after{content:"";position:absolute;top:5px;left:calc(50% + 11px);width:10px;height:10px;background:#ff5d6c;box-shadow:0 0 0 2px #1a1238}
+body.barli{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}body.barli #toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body:not([data-tab=vakit]) #top{padding-bottom:16px}body[data-tab=cay] #ust,body[data-tab=takvim] #ust,body[data-tab=ayar] #ust{margin-bottom:0}
+.gec main>*{animation:up .28s ease-out}
+</style>
+<nav id="tabs" aria-label="Bölümler" hidden><div><button data-g="vakit" data-ic="cami" aria-current=page><i></i><span>Vakitler</span></button><button data-g="skor" data-ic="cup"><i></i><span>Skor</span></button><button data-g="cay" data-ic="bardak"><i></i><span>Çay</span></button><button data-g="takvim" data-ic="takvim"><i></i><span>Takvim</span></button><button data-g="ayar" data-ic="gear"><i></i><span>Ayarlar</span></button></div></nav>
 <style>
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 @keyframes grow{from{transform:scaleY(0)}}
@@ -360,6 +378,9 @@ const set=(o,m)=>{if(o.m!==m){o.m=m;draw(o)}},cheer=o=>{o.jump=T+18;draw(o)};
 // küçük simgeler
 const pal={o:'#35141c',r:'#d93a2e',a:'#ff8a2c',y:'#ffd84f',w:'#fff6c8',g:'#e0a02c',d:'#a8641c',b:'#7a3c22',n:'#2b3f86',p:'#ffa0bd',l:'#4f9a62',c:'#9aa6bd',v:'#5a4aa0',f:'#fff',s:'#6fbdf0',e:'#d0605a'};
 const IC={
+cami:['.....yy.....','y...ssss...y','f..swssss..f','f.swsssssn.f','f.sssssssn.f','ffffffffffcf','fcfffffffccf','fcfyffffyfcf','fcfyfnnfyfcf','fcfffnnfffcf','fcfffnnfffcf','cccccccccccc'],
+bardak:['....f..f....','...f..f.....','....f..f....','..ffffffff..','..feeeeeaf..','...feeeaf...','...feeeaf...','..feeeeeaf..','..feeeeeaf..','...ffffff...','.rfrfrfrfrf.','..ffffffff..'],
+takvim:['..f......f..','rrfrrrrrrfrr','rrrrrrrrrrrr','wwwwwwwwwwww','wlwwlwwpwwlw','wwwwwwwwwwww','wlwwpwwlwwlw','wwwwwwwwwwww','wlwwlwwlwwrw','wwwwwwwwwwww','wwwwwwwwwwww','gggggggggggg'],
 v0:['............','.....yy.....','..y..yy..y..','...y....y...','....yyyy....','.y.ywwwwy.y.','..yywwwwyy..','..ywwwwwwy..','eeeeeeeeeeee','aa.aaaa.aaaa','eeee.eeee.ee','............'],
 v1:['.....yy.....','.y...yy...y.','..y......y..','....yyyy....','...ywwyyg...','yy.ywyyyg.yy','yy.yyyygg.yy','...yyyggg...','....gggg....','..y......y..','.y...yy...y.','.....yy.....'],
 v2:['............','...yyyy.....','..ywwyyg....','..ywyyyg....','..yyyffff...','..yyfffffff.','...fffffffff','..ffffffffff','..ffffffffss','...sssssssss','............','............'],
@@ -445,7 +466,7 @@ function save(patch){
 let pull=false;
 function setDay(o){const d=sel;me.days={...me.days,[d]:{...mark(me,d),...o}};save({days:{[d]:o}})}
 
-$('muz').innerHTML=PX.icon('nota')+'<span>Müzik</span>';$('gear').innerHTML=PX.icon('gear');$('inv').querySelector('h2').insertAdjacentHTML('afterbegin',PX.icon('mail'));$('foot').hidden=true;$('bands').innerHTML=P.map((n,i)=>`<section class="v" id="v${i}"><div class="in"><div><h2>${n}<small></small></h2><p></p></div><div class="bt"><button data-i="${i}" data-n="2">Vaktinde</button><button data-i="${i}" data-n="1">Kaza</button></div></div></section>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.firstChild.innerHTML=PX.icon(b.dataset.ic));$('muz').innerHTML=PX.icon('nota')+'<span>Müzik</span>';$('gear').innerHTML=PX.icon('gear');$('inv').querySelector('h2').insertAdjacentHTML('afterbegin',PX.icon('mail'));$('foot').hidden=true;$('bands').innerHTML=P.map((n,i)=>`<section class="v" id="v${i}"><div class="in"><div><h2>${n}<small></small></h2><p></p></div><div class="bt"><button data-i="${i}" data-n="2">Vaktinde</button><button data-i="${i}" data-n="1">Kaza</button></div></div></section>`).join('');
 const vit=PX.add($('sk'),8),bah=PX.add($('talk'),9);
 const tera=PX.add($('v5'),7);
 const band=P.map((_,i)=>PX.add($('v'+i),i)),bay=PX.solo($('bay').firstChild);PX.add($('top'),5);PX.add($('join'),0,0);PX.add($('foot'),6,2,.62);
@@ -547,6 +568,7 @@ function render(){
   konus();
   ramazan();
   cayBak();
+  nokta();
   PX.set(bay,cnt(me,T)==5?1:0);
   $('muaf').setAttribute('aria-pressed',!!mm.m);$('muaf').innerHTML=PX.icon('tea')+(mm.m?'Muaf işaretli, geri al':'Bu gün muafım');
   $('inv').hidden=!!you;$('talk').hidden=!you;
@@ -568,7 +590,7 @@ function show(){
   you=others.length?docs[others[0]]:null;
   if(!busy)me=docs[uid]?structuredClone(docs[uid]):null;
   const full=!me&&ids.length>1;
-  $('score').hidden=$('app').hidden=!me;$('foot').hidden=!me;$('join').hidden=!!me||full;
+  $('score').hidden=$('app').hidden=!me;$('foot').hidden=$('tabs').hidden=!me;document.body.classList.toggle('barli',!!me);$('join').hidden=!!me||full;
   state(me?'':full?'Bu yarış iki kişilik ve dolu.':ids.length?`${docs[ids[0]].nick} seni bekliyor.`:'İki kişilik, haftalık yarış. Önce sen katıl.');
   if(me&&!shown){shown=true;document.body.classList.add('intro');setTimeout(()=>document.body.classList.remove('intro'),1600)}
   render();
@@ -578,7 +600,22 @@ $('bands').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=K
 $('tera').onclick=e=>{const n=mark(me,sel).t?0:1;setDay({t:n});if(n){halka(e.target);isik($('v5'));PX.cheer(bay);PX.cheer(tera);toast('Teravih tamam, +2 bonus.')}};
 $('muaf').onclick=()=>setDay({m:mark(me,sel).m?0:1});
 $('prev').onclick=()=>{sel=add(sel,-1);render()};$('next').onclick=()=>{sel=add(sel,1);render()};
-$('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;render();scrollTo({top:0})}};
+// sekmeler
+let gorulen=0;try{gorulen=+localStorage.getItem('namaz-gorulen')||0}catch{}
+function sekme(g){
+  if(document.body.dataset.tab!==g){document.body.dataset.tab=g;document.body.classList.add('gec');clearTimeout(sekme.t);sekme.t=setTimeout(()=>document.body.classList.remove('gec'),350)}
+  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.g===g?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(g==='ayar')document.querySelector('#ay details').open=true;
+  scrollTo(0,0);render();
+}
+// Çay sekmesinde kırmızı nokta: okunmamış laf ya da bekleyen çay
+function nokta(){
+  const son=lafi(you)&&you.msg.at||0;
+  if(document.body.dataset.tab==='cay'&&son>gorulen&&!document.hidden){gorulen=son;try{localStorage.setItem('namaz-gorulen',son)}catch{}}
+  const y=son>gorulen||!!$('cayg').dataset.i,b=document.querySelector('#tabs [data-g=cay]');b.classList.toggle('yeni',y);y?b.setAttribute('aria-label','Çay, yeni'):b.removeAttribute('aria-label');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)sekme(b.dataset.g)};
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;sekme('vakit')}};
 $('say').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.msg={i:+b.dataset.i,n:'',at:Date.now()};save({msg:me.msg});toast('Gönderildi')};
 $('jf').onsubmit=async e=>{e.preventDefault();const nick=$('nick').value.trim();if(!nick||!seen)return;$('jb').disabled=true;
   try{const r=db.doc('marks/'+uid),s=await r.get();if(!s.exists)await r.set({nick,city:$('city').value,since:iso(new Date()),at:Date.now(),days:{}})}
@@ -678,8 +715,9 @@ $('cay').onkeydown=e=>{if(e.key==='Escape'){if(!cayBusy)cayAtla=cayAt;cayKapat()
 $('cayg').onclick=e=>{if(e.currentTarget.dataset.i){cayAtla=0;cayGoster();return}me.cay={at:Date.now()};save({cay:me.cay});PX.cheer(bay);toast(`Çay yola çıktı. ${you.nick} ekranında görecek.`)};
 
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({sel:sel==today()?null:sel,n:$('nick').value,nt:$('not').value,c:$('city').value}));
+hot?.snapshot?.(()=>({sek:document.body.dataset.tab,sel:sel==today()?null:sel,n:$('nick').value,nt:$('not').value,c:$('city').value}));
 async function start(d){
+  if(document.querySelector(`#tabs [data-g="${d?.sek}"]`)){document.body.dataset.tab=d.sek;document.querySelectorAll('#tabs button').forEach(b=>b.dataset.g===d.sek?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
   if(d?.sel)sel=d.sel;if(d?.n)$('nick').value=d.n;if(d?.nt){$('not').value=d.nt;notSay()}if(d?.c)$('city').value=d.c;
   const late=setTimeout(()=>{if(!seen)state('Bağlantı yavaş, bekleniyor…')},10000);
   try{const[x,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);db=x;uid=await u?.id?.()}catch(e){}
