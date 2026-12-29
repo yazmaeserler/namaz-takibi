@@ -15,7 +15,7 @@ if (!window.claude) {
   const belge = id => ({ id, exists: id in veri, data: () => (id in veri ? kopya(veri[id]) : undefined), metadata: { fromCache: false } });
   const rakip = {}; // odadaki diğer oyuncular
   const anlik = () => { const docs = Object.keys(veri).map(belge).concat(Object.keys(rakip).map(id => ({ id, exists: true, data: () => kopya(rakip[id]), metadata: { fromCache: false } }))); return { docs, empty: !docs.length, metadata: { fromCache: false } }; };
-  const duyur = () => dinleyen.forEach(f => f(anlik()));
+  const duyur = () => dinleyen.forEach(f => { try { f(anlik()); } catch (e) { console.error(e); } }); // çizim hatası kaydı ya da taşımayı yarıda bırakmasın
   // Her yazıştan önce diskteki son hâl okunur; başka bir sekmenin kaydı ezilmez.
   const yaz = f => { veri = f(oku()); localStorage.setItem(KEY, JSON.stringify(veri)); duyur(); gonder(); };
   const tazele = () => { veri = oku(); duyur(); };
@@ -64,7 +64,7 @@ if (!window.claude) {
   const goster = k => k.slice(0, 4) + '-' + k.slice(4);
   let oda = al(ODA), davet = duzelt(location.hash.match(/^#oda-([\w-]+)$/)?.[1]);
   if (davet.length !== 8 || davet === oda) davet = '';
-  let fb, kimlik, eski = [], birakDinle, soz = '', mesgul = false, bagli = false, secenek = null;
+  let fb, kimlik, eski = [], devir = 0, birakDinle, soz = '', mesgul = false, bagli = false, secenek = null;
 
   const baglan = () => fb ??= (async () => {
     const [a, u, f] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(SDK + `firebase-${m}.js`)));
@@ -83,13 +83,14 @@ if (!window.claude) {
     kuyruk = kuyruk.then(async () => {
       bekleyen = false;
       const k = oda; if (!k || !veri.ben) return;
-      const f = await baglan(); await f.setDoc(f.ref(k), { ...kopya(veri.ben), eski });
+      const f = await baglan(); await f.setDoc(f.ref(k), { ...kopya(veri.ben), eski, devir });
     }).catch(e => { soz = hata(e); ciz(); });
   }
   const hata = e => e?.code === 'permission-denied' ? 'Oda izin vermedi. Firestore kuralları yayınlanmamış olabilir.'
-    : /operation-not-allowed|admin-restricted/.test(e?.code) ? 'Firebase’de Anonymous giriş kapalı görünüyor.' : 'Bağlanamadı. İnternetini kontrol edip tekrar dene.';
-  // Yerini başka cihaza devretmiş kayıtlar listede görünmez.
-  const gecerli = docs => { const biten = new Set(docs.flatMap(d => (Array.isArray(d.data().eski) ? d.data().eski : []))); return docs.filter(d => !biten.has(d.id)); };
+    : /operation-not-allowed|admin-restricted/.test(e?.code) ? 'Firebase’de Anonymous giriş kapalı görünüyor.' : e?.code || e instanceof TypeError && /fetch|import|load|network/i.test(e.message) ? 'Bağlanamadı. İnternetini kontrol edip tekrar dene.' : 'Bir şey ters gitti. Sayfayı yenileyip tekrar dene.';
+  // Yerini başka cihaza devretmiş kayıtlar listede görünmez. Kayıt gidip gelebilir: son devralan (devir zamanı büyük olan) geçerlidir.
+  const devralmis = (x, id, zaman) => x.id !== id && Array.isArray(x.data().eski) && x.data().eski.includes(id) && (+x.data().devir || 0) >= zaman;
+  const gecerli = docs => docs.filter(d => !docs.some(x => devralmis(x, d.id, +d.data().devir || 0)));
 
   async function dinle() {
     const k = oda, f = await baglan();
@@ -97,8 +98,9 @@ if (!window.claude) {
     // Bağlantının sunucuyla eşitlendiği an da bildirilsin; kendi kaydını o anda gönderiyoruz.
     birakDinle = f.onSnapshot(f.kol(k), { includeMetadataChanges: true }, s => {
       if (oda !== k) return;
-      if (s.docs.some(d => d.id !== kimlik && d.data().eski?.includes?.(kimlik))) { kop(); soz = 'Bu yarış başka bir cihazına taşınmış. Burada kayıtların duruyor.'; ciz(); return; }
-      const ben = s.docs.find(d => d.id === kimlik); if (ben && Array.isArray(ben.data().eski)) eski = ben.data().eski;
+      const ben = s.docs.find(d => d.id === kimlik);
+      if (ben) { if (Array.isArray(ben.data().eski)) eski = ben.data().eski; devir = +ben.data().devir || 0; }
+      if (s.docs.some(d => devralmis(d, kimlik, devir))) { kop(); soz = 'Bu yarış başka bir cihazına taşınmış. Burada kayıtların duruyor.'; ciz(); return; }
       for (const id in rakip) delete rakip[id];
       const r = gecerli(s.docs).filter(d => d.id !== kimlik).map(d => [d.id, temizle(d.data())]).filter(x => x[1]).sort((a, b) => a[1].at - b[1].at)[0];
       if (r) rakip[r[0]] = r[1];
@@ -107,7 +109,7 @@ if (!window.claude) {
     }, e => { soz = hata(e); ciz(); });
   }
   function gir(k) { oda = k; davet = ''; secenek = null; bagli = false; try { localStorage.setItem(ODA, k); } catch {} history.replaceState(null, '', location.pathname + location.search); return dinle(); }
-  function kop() { birakDinle?.(); birakDinle = null; oda = null; bagli = false; eski = []; try { localStorage.removeItem(ODA); } catch {} for (const id in rakip) delete rakip[id]; duyur(); }
+  function kop() { birakDinle?.(); birakDinle = null; oda = null; bagli = false; eski = []; devir = 0; try { localStorage.removeItem(ODA); } catch {} for (const id in rakip) delete rakip[id]; duyur(); }
   const is = f => async (...a) => { if (mesgul) return; mesgul = true; soz = 'Bağlanıyor…'; ciz(); try { await f(...a); if (soz === 'Bağlanıyor…') soz = ''; } catch (e) { soz = hata(e); } mesgul = false; ciz(); };
 
   const kur = is(async () => {
@@ -124,8 +126,9 @@ if (!window.claude) {
   // "Bu benim": önceki cihazdaki kaydı devralır; kayıtlar buradakilerle birleşir.
   const benim = is(async id => {
     const { k, kisi } = secenek, x = kisi.find(y => y.id === id), { id: _, ...b } = x;
-    eski = id === kimlik ? [] : [id]; ekle(b, true);
-    bagli = true; oda = k; const f = await baglan(); await f.setDoc(f.ref(k), { ...kopya(veri.ben), eski }); await gir(k);
+    ekle(b);
+    if (id !== kimlik) { eski = [id]; devir = Date.now(); const f = await baglan(); await f.setDoc(f.ref(k), { ...kopya(veri.ben), eski, devir }); }
+    await gir(k);
   });
   const yeni = is(async () => { const { k, kisi } = secenek; if (kisi.length > 1) return; eski = []; await gir(k); });
   const ayril = is(async () => { const f = await baglan(), k = oda; await kuyruk; birakDinle?.(); birakDinle = null; await f.deleteDoc(f.ref(k)); kop(); soz = 'Odadan ayrıldın. Kayıtların bu tarayıcıda duruyor.'; });

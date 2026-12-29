@@ -183,7 +183,7 @@ body:not([data-tab=vakit]) #top{padding-bottom:16px}body[data-tab=cay] #ust,body
 <div id="cay" role="dialog" aria-modal="true" aria-labelledby="cayb" hidden><div><canvas width="112" height="84" aria-hidden="true"></canvas><h2 id="cayb"></h2><p id="cayp"></p><button class="main" id="cayi">Yudumla</button><button id="cays">Sonra</button></div></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="yerel.js?v=6"></script>
+<script src="yerel.js?v=7"></script>
 <script>
 // Piksel sanat motoru: her sahne düşük çözünürlükte çizilir, 2 kat büyütülür
 const PX=(()=>{
@@ -816,6 +816,7 @@ $('notf').onsubmit=e=>{e.preventDefault();const n=$('not').value.replace(/\s+/g,
 const cayS=PX.cay($('cay').querySelector('canvas'));let cayAt=0,cayAtla=0,cayBusy=false,cayOdak;
 const taze=x=>x?.cay?.at&&Date.now()-x.cay.at<864e5?x.cay.at:0;
 function cayBak(){
+  if(!you){$('cayg').dataset.i='';$('cayg').disabled=true;$('cayg').textContent='Çay gönder';if(!$('cay').hidden)cayKapat();return}
   const gelen=taze(you),bekler=gelen&&me.icti!==gelen,giden=taze(me),durur=giden&&you?.icti!==giden,b=$('cayg');
   b.dataset.i=bekler?'ic':'';b.disabled=!bekler&&!!durur;
   b.textContent=bekler?`${you.nick} çay gönderdi, iç`:durur?`Çayın ${you.nick} için yolda`:giden?`${you.nick} çayını içti. Bir çay daha gönder`:'Çay gönder';
