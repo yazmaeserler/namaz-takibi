@@ -767,20 +767,24 @@ const yukle=()=>yuk??=(async()=>{
     const y=await fetch('tema.mp3');if(!y.ok)throw 0;const b=await ses.decodeAudioData(await y.arrayBuffer());
     kisik=ses.createGain();kisik.gain.value=0;kisik.connect(ses.destination);
     kaynak=ses.createBufferSource();kaynak.buffer=b;kaynak.loop=true;kaynak.loopStart=.25;kaynak.loopEnd=.25+SURE;kaynak.connect(kisik);kaynak.start(0,.5);
-  }catch(e){yedek=new Audio('tema.mp3');yedek.loop=true;yedek.volume=.5}
+  }catch(e){yedek=new Audio('tema.mp3');yedek.loop=true;yedek.volume=.8}
 })();
 async function muzikAc(){
   calis=true;muzikDurum('Açılıyor');
   try{
     const y=yukle();ses?.resume().catch(()=>{});await y;if(!calis)return;
-    if(yedek)await yedek.play();else{if(ses.state!='running')await ses.resume();kisik.gain.setTargetAtTime(.5,ses.currentTime,.25)}
+    if(yedek)await yedek.play();else{if(ses.state!='running')await ses.resume();kisik.gain.setTargetAtTime(.8,ses.currentTime,.25)}
     muzikDurum();
   }catch(e){calis=false;muzikDurum();toast('Müzik açılamadı, tekrar dokun.')}
 }
 function muzikKapat(){calis=false;muzikDurum();yedek?.pause();if(kisik){kisik.gain.setTargetAtTime(0,ses.currentTime,.12);setTimeout(()=>calis||ses.suspend(),600)}}
+// iPhone'da sessiz anahtarı web sesini kısar. Kendiliğinden başlayan müzik buna uyar (camide, derste ses çıkmasın);
+// butona bilerek basılınca telefon sessizde olsa da çalar.
+const oturum=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
+const yenidenKur=()=>{if(ses&&!yedek){ses.close().catch(()=>{});yuk=null;kaynak=kisik=null}};
 const ILK=['click','touchend','keydown'];
 function ilk(e){ILK.forEach(x=>removeEventListener(x,ilk,true));if(!calis&&!e.target.closest?.('#muz'))muzikAc()}
-$('muz').onclick=()=>{ILK.forEach(x=>removeEventListener(x,ilk,true));if(bekliyor){surdur();return}if(calis){muzikKapat();tercih('0')}else{muzikAc();tercih('1')}};
+$('muz').onclick=()=>{ILK.forEach(x=>removeEventListener(x,ilk,true));if(bekliyor){surdur();return}if(calis){muzikKapat();tercih('0');oturum('auto')}else{oturum('playback');yenidenKur();muzikAc();tercih('1')}};
 if(tercih()!=='0'){
   ILK.forEach(x=>addEventListener(x,ilk,true));
   yukle().then(()=>{if(!calis&&!yedek&&ses.state=='running'&&!document.hidden){ILK.forEach(x=>removeEventListener(x,ilk,true));muzikAc()}});
