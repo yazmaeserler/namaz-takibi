@@ -616,7 +616,7 @@ function render(){
   if(a==null)$('pa').textContent=mf(me)?'Muaf':'–';if(b==null)$('pb').textContent=you&&mf(you)?'Muaf':'–';
   $('wa').textContent=hp(me)+' puan';$('wb').textContent=you?hp(you)+' puan':'';$('na').textContent=me.nick;$('nb').textContent=you?you.nick:window.namazOda?.durum()||'Bekleniyor';
   $('ra').style.flexGrow=(a??0)+8;$('rb').style.flexGrow=(b??0)+8;
-  $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?(mf(a==null?me:you)?`${a==null?me.nick:you.nick} bugün muaf.`:`${a==null?you.nick:me.nick} haftayı açtı.`):a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} ${Math.abs(a-b)} puan farkla önde.`;
+  $('lead').textContent=!you?'Rakibin katılınca yarış başlıyor.':a==null&&b==null?'Hafta yeni başladı, ilk puan kimden?':a==null||b==null?(mf(a==null?me:you)?`${a==null?me.nick:you.nick} bugün muaf.`:`${a==null?you.nick:me.nick} haftayı açtı.`):a==b?'Berabere. Sıradaki vakit belirler.':`${a>b?me.nick:you.nick} %${Math.abs(a-b)} farkla önde.`;
   const ld=a==null||b==null?0:Math.sign(a-b);if(leader!==undefined&&ld!==leader)pop($('lead'),1.05);leader=ld;$('bay').style.translate=you?-ld*12+'px':'0';
   const m=you?.msg;$('msg').hidden=!(lafi(you)&&Date.now()-m.at<864e5);if(m)$('msg').textContent=`${you.nick}: ${lafi(you)}`;
   $('last').textContent=lafi(me)?`Son attığın: “${lafi(me)}” Bir gün boyunca onun ekranında kalır.`:'Seçtiğin laf bir gün boyunca onun ekranında durur.';
